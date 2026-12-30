@@ -1,0 +1,41 @@
+<div class="dashboard" [class.has-selection]="chat.selectedId() !== null">
+  <aside class="sidebar">
+    <header class="sidebar-header">
+      <h1>Chats</h1>
+      <button type="button" class="icon-button" (click)="showSettings.set(true)" aria-label="Settings">
+        <app-icon name="settings" />
+      </button>
+      <button type="button" class="link" (click)="signOut()">Sign out</button>
+    </header>
+    @if (chat.connectionState() !== 'connected') {
+      <p class="connection-banner" role="status">
+        {{ chat.connectionState() === 'connecting' ? 'Connecting…' : 'Connection lost. Reconnecting…' }}
+      </p>
+    }
+    @if (chat.conversations(); as conversations) {
+      <app-conversation-list
+        [conversations]="conversations"
+        [selectedId]="chat.selectedId()"
+        (choose)="chat.select($event)"
+      />
+    } @else {
+      <p class="list-empty">Loading chats…</p>
+    }
+  </aside>
+
+  <main class="pane-area">
+    @if (chat.selectedId() === null) {
+      <div class="notice">
+        <h2>No chat selected</h2>
+        <p>Choose a user from the list to read and reply.</p>
+      </div>
+    }
+    @for (conversation of panes(); track conversation.id) {
+      <app-conversation-pane [conversation]="conversation" [maxFileSizeMb]="admin().maxFileSizeMb" />
+    }
+  </main>
+
+  @if (showSettings()) {
+    <app-settings-dialog (closed)="showSettings.set(false)" />
+  }
+</div>

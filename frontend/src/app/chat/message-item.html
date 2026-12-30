@@ -1,0 +1,41 @@
+@let msg = message();
+@if (msg.sender === 'System') {
+  <p class="system-message">
+    {{ msg.text }} <time [attr.datetime]="msg.sentAt">{{ msg.sentAt | clock }}</time>
+  </p>
+} @else {
+  <article class="message" [class]="mine() ? 'mine' : 'theirs'">
+    <div class="bubble" [class.text]="msg.kind === 'Text'">
+      @if (msg.file; as file) {
+        @switch (msg.kind) {
+          @case ('Voice') {
+            <app-voice-player [load]="load" [duration]="file.durationSeconds ?? 0" />
+          }
+          @case ('Image') {
+            <app-image-attachment [fileId]="file.id" [name]="file.name" [load]="load" />
+          }
+          @default {
+            <app-document-attachment [name]="file.name" [size]="file.size" [load]="load" />
+          }
+        }
+      } @else {
+        <p dir="auto">{{ msg.text }}</p>
+      }
+    </div>
+    @if (failure(); as failure) {
+      <p class="message-failed" role="alert">
+        {{ failure.error }}
+        @if (failure.canRetry) {
+          <button type="button" class="link" (click)="retry.emit(msg)">Try again</button>
+        }
+      </p>
+    } @else {
+      <p class="message-meta">
+        <time [attr.datetime]="msg.sentAt">{{ msg.sentAt | clock }}</time>
+        @if (mine()) {
+          <span [class.seen]="msg.seenAt">{{ deliveryLabel() }}</span>
+        }
+      </p>
+    }
+  </article>
+}

@@ -1,0 +1,55 @@
+@let user = conversation();
+<section class="pane" [hidden]="!active()" [attr.aria-label]="'Chat with ' + user.visitorName">
+  <header class="chat-header">
+    <button type="button" class="icon-button back" (click)="chat.select(null)" aria-label="Back to the list">
+      <app-icon name="back" />
+    </button>
+    <div>
+      <h2 dir="auto">{{ user.visitorName }}</h2>
+      <p class="status">
+        @if (isOpen()) {
+          <span class="dot" [class.online]="user.isOnline"></span> {{ user.isOnline ? 'Online' : 'Offline' }}
+        } @else {
+          Closed
+        }
+      </p>
+    </div>
+    @if (isOpen()) {
+      <app-close-button [conversationId]="user.id" />
+    }
+  </header>
+
+  @if (messages(); as messages) {
+    <app-message-list
+      [messages]="messages"
+      me="Admin"
+      [emptyText]="
+        isOpen() ? user.visitorName + ' has not written anything yet.' : 'This chat ended without any messages.'
+      "
+      (retry)="chat.deliver($event)"
+    />
+  } @else {
+    <p class="notice">Loading messages…</p>
+  }
+
+  @if (isOpen()) {
+    <app-composer
+      [active]="active()"
+      [maxCharacters]="null"
+      [maxVoiceSeconds]="null"
+      [maxFileSizeMb]="maxFileSizeMb()"
+      (sendText)="chat.send(user.id, { text: $event })"
+      (sendFile)="chat.send(user.id, $event)"
+    />
+  } @else {
+    <footer class="closed">
+      <p>
+        {{
+          user.closeReason === 'NoResponse'
+            ? 'This chat ended because the user did not respond.'
+            : 'You closed this chat.'
+        }}
+      </p>
+    </footer>
+  }
+</section>

@@ -1,0 +1,33 @@
+<dialog #dialog class="settings" (close)="closed.emit()" aria-labelledby="settings-title">
+  <form [formGroup]="form" (ngSubmit)="save()" ngNativeValidate>
+    <h2 id="settings-title">Limits for users</h2>
+    <p>Changes apply immediately, also to users who are chatting now. They do not limit you.</p>
+    @if (loaded()) {
+      <label>
+        Maximum characters per message
+        <input
+          name="characters"
+          type="number"
+          formControlName="maxMessageCharacters"
+          min="1"
+          max="5000"
+          step="1"
+          required
+        />
+      </label>
+      <label>
+        Maximum length of a voice recording, in minutes
+        <input name="minutes" type="number" formControlName="maxVoiceMinutes" min="0.1" max="15" step="0.1" required />
+      </label>
+    } @else if (!error()) {
+      <p>Loading…</p>
+    }
+    @if (error(); as error) {
+      <p class="form-error" role="alert">{{ error }}</p>
+    }
+    <div class="dialog-actions">
+      <button type="button" class="button secondary" (click)="closed.emit()">Cancel</button>
+      <button type="submit" class="button" [disabled]="busy() || !loaded()">Save</button>
+    </div>
+  </form>
+</dialog>

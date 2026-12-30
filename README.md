@@ -3,12 +3,12 @@
 Visitors open a chat from a web page, and an admin answers all of them from one dashboard, in real time.
 
 - **Backend:** ASP.NET Core (.NET 10), SignalR, EF Core 10, SQL Server
-- **Frontend:** React, TypeScript, Vite
+- **Frontend:** Angular 22 (standalone components, signals), TypeScript
 - **Tests:** xUnit
 
 ## Run it
 
-You need the .NET 10 SDK, Node.js 22 or newer, and SQL Server. SQL Server LocalDB, which comes with Visual Studio, is enough.
+You need the .NET 10 SDK, Node.js (22.22.3, 24.15 or 26, or a later release of these), and SQL Server. SQL Server LocalDB, which comes with Visual Studio, is enough.
 
 **1. Choose the admin password.** It is kept in .NET user secrets, outside the repository. The username is `admin`.
 
@@ -27,11 +27,11 @@ dotnet run --project src/LiveChat.Api
 ```powershell
 cd frontend
 npm install
-npm run dev
+npm start
 ```
 
-- User page: http://localhost:5173
-- Admin dashboard: http://localhost:5173/admin
+- User page: http://localhost:4200
+- Admin dashboard: http://localhost:4200/admin
 
 Every browser tab on the user page is a separate visitor, so you can try several at once by opening more tabs.
 
@@ -73,20 +73,20 @@ The admin changes the two user limits in the dashboard, under Settings. The rest
 
 ## Where each requirement is implemented
 
-Backend paths start at `src/LiveChat.Api`, frontend paths at `frontend/src`.
+Backend paths start at `src/LiveChat.Api`, frontend paths at `frontend/src/app`.
 
 | Requirement | Backend | Frontend |
 |---|---|---|
-| Dashboard for admin | `Endpoints/AdminEndpoints.cs` | `admin/Dashboard.tsx` |
-| Admin chats with multiple users at once | `Hubs/AdminHub.cs` | `admin/useAdminChat.ts` |
-| List of active users | `Services/ConversationQueries.cs`, `Services/PresenceTracker.cs` | `admin/ConversationList.tsx` |
-| Sent and seen flags | `Services/ChatService.cs` (`MarkSeenAsync`) | `chat/MessageList.tsx` |
-| Maximum characters for users | `Services/ChatService.cs` (`SendTextAsync`) | `chat/Composer.tsx`, `admin/SettingsDialog.tsx` |
-| Images and documents, both sides | `Files/FileValidator.cs`, `Endpoints/FileEndpoints.cs` | `chat/Attachment.tsx` |
-| Voice recordings, both sides | `Files/AudioDuration.cs` | `chat/useRecorder.ts`, `chat/VoicePlayer.tsx` |
-| Maximum minutes for users | `Files/FileValidator.cs` (`CheckDuration`) | `chat/useRecorder.ts` |
-| Message after 1 minute without a response | `Services/NoResponseMonitor.cs`, `Services/ChatService.cs` (`CloseOverdueAsync`) | `chat/MessageList.tsx` |
-| User can open a chat | `Endpoints/VisitorEndpoints.cs` | `visitor/VisitorPage.tsx` |
+| Dashboard for admin | `Endpoints/AdminEndpoints.cs` | `admin/dashboard.ts` |
+| Admin chats with multiple users at once | `Hubs/AdminHub.cs` | `admin/admin-chat.ts` |
+| List of active users | `Services/ConversationQueries.cs`, `Services/PresenceTracker.cs` | `admin/conversation-list.ts` |
+| Sent and seen flags | `Services/ChatService.cs` (`MarkSeenAsync`) | `chat/message-item.ts` |
+| Maximum characters for users | `Services/ChatService.cs` (`SendTextAsync`) | `chat/composer.ts`, `admin/settings-dialog.ts` |
+| Images and documents, both sides | `Files/FileValidator.cs`, `Endpoints/FileEndpoints.cs` | `chat/image-attachment.ts`, `chat/document-attachment.ts` |
+| Voice recordings, both sides | `Files/AudioDuration.cs` | `chat/voice-recorder.ts`, `chat/voice-player.ts` |
+| Maximum minutes for users | `Files/FileValidator.cs` (`CheckDuration`) | `chat/voice-recorder.ts` |
+| Message after 1 minute without a response | `Services/NoResponseMonitor.cs`, `Services/ChatService.cs` (`CloseOverdueAsync`) | `chat/message-item.ts` |
+| User can open a chat | `Endpoints/VisitorEndpoints.cs` | `visitor/visitor-page.ts` |
 
 ## How it works
 

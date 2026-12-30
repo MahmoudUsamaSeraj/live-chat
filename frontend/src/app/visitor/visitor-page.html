@@ -1,0 +1,63 @@
+<div class="visitor-page">
+  <main class="welcome">
+    <h1>How can we help?</h1>
+    <p>Chat with our support team. You can send photos, documents and voice messages too.</p>
+    @if (!isOpen()) {
+      <button type="button" class="button" (click)="isOpen.set(true)">
+        <app-icon name="chat" /> {{ session.hasSession() ? 'Return to chat' : 'Open chat' }}
+        @if (session.unread(); as unread) {
+          <span class="badge">{{ unread }}</span>
+        }
+      </button>
+    }
+  </main>
+
+  <!-- Hidden, not removed, so that a half-written message survives minimising. -->
+  <section class="chat-window" aria-label="Chat" [hidden]="!isOpen()">
+    <header class="chat-header">
+      <div>
+        <h2>Support</h2>
+        @if (session.hasSession()) {
+          <p class="status" role="status">
+            <span class="dot" [class.online]="session.connectionState() === 'connected'"></span>
+            {{ connectionLabel() }}
+          </p>
+        } @else {
+          <p class="status">Tell us your name to begin</p>
+        }
+      </div>
+      <button type="button" class="icon-button" (click)="isOpen.set(false)" aria-label="Minimise chat">
+        <app-icon name="minimize" />
+      </button>
+    </header>
+
+    @if (!session.hasSession()) {
+      <app-start-form />
+    } @else if (session.chat(); as chat) {
+      <app-message-list
+        [messages]="session.messages()"
+        me="Visitor"
+        [emptyText]="'Hi ' + chat.visitorName + ', write us a message and we will reply here.'"
+        (retry)="session.deliver($event)"
+      />
+      @if (chat.status === 'Open') {
+        <app-composer
+          [active]="isOpen()"
+          [maxCharacters]="chat.limits.maxMessageCharacters"
+          [maxVoiceSeconds]="chat.limits.maxVoiceMinutes * 60"
+          [maxFileSizeMb]="chat.limits.maxFileSizeMb"
+          (sendText)="session.send({ text: $event })"
+          (sendFile)="session.send($event)"
+          (recordingProgress)="session.reportProgress()"
+        />
+      } @else {
+        <footer class="closed">
+          <p>{{ chat.closeReason === 'ClosedByAdmin' ? 'Support has closed this chat.' : 'This chat has ended.' }}</p>
+          <button type="button" class="button" (click)="session.forget()">Start new chat</button>
+        </footer>
+      }
+    } @else {
+      <p class="notice">Loading your chat…</p>
+    }
+  </section>
+</div>

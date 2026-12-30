@@ -1,0 +1,86 @@
+@let current = state();
+<form class="composer" (submit)="submit($event)">
+  @if (error(); as error) {
+    <p class="composer-error" role="alert">{{ error }}</p>
+  }
+
+  @if (current.step === 'recording') {
+    <div class="composer-row">
+      <span class="recording-dot"></span>
+      <span class="recording-time" role="timer">
+        Recording {{ current.seconds | duration }}
+        @if (maxVoiceSeconds(); as limit) {
+          / {{ limit | duration }}
+        }
+      </span>
+      <button type="button" class="icon-button primary" (click)="stopRecording()" aria-label="Stop recording">
+        <app-icon name="stop" />
+      </button>
+    </div>
+  } @else if (current.step === 'preview') {
+    <div class="composer-row">
+      <button type="button" class="icon-button" (click)="discardRecording()" aria-label="Discard recording">
+        <app-icon name="trash" />
+      </button>
+      <app-voice-player [load]="loadPreview" [duration]="current.recording.seconds" />
+      <button
+        type="button"
+        class="icon-button primary"
+        (click)="sendRecording(current.recording)"
+        aria-label="Send recording"
+      >
+        <app-icon name="send" />
+      </button>
+    </div>
+  } @else {
+    <div class="composer-row">
+      <input
+        #picker
+        type="file"
+        hidden
+        multiple
+        [accept]="acceptedFiles"
+        aria-label="Choose files"
+        (change)="chooseFiles(picker)"
+      />
+      <button type="button" class="icon-button" (click)="picker.click()" aria-label="Send an image or document">
+        <app-icon name="attach" />
+      </button>
+      <textarea
+        #textarea
+        rows="1"
+        dir="auto"
+        placeholder="Write a message"
+        aria-label="Message"
+        [attr.aria-invalid]="tooLong()"
+        [value]="text()"
+        (input)="write(textarea.value)"
+        (keydown)="onKeydown($event)"
+      ></textarea>
+      @if (trimmed()) {
+        <button type="submit" class="icon-button primary" [disabled]="tooLong()" aria-label="Send">
+          <app-icon name="send" />
+        </button>
+      } @else {
+        <button
+          type="button"
+          class="icon-button"
+          [disabled]="current.step === 'starting'"
+          (click)="startRecording()"
+          aria-label="Record a voice message"
+        >
+          <app-icon name="mic" />
+        </button>
+      }
+    </div>
+
+    @if (maxCharacters(); as limit) {
+      <p class="counter" [class.over]="tooLong()" [attr.aria-live]="tooLong() ? 'polite' : 'off'">
+        {{ trimmed().length }} / {{ limit }}
+        @if (tooLong()) {
+          – shorten your message to send it
+        }
+      </p>
+    }
+  }
+</form>
