@@ -17,11 +17,11 @@ Build a complete, working live chat application from scratch in the current fold
 
 ## Stack
 
-- Backend: ASP.NET Core on .NET 10, SignalR for real time, EF Core with PostgreSQL (Npgsql)
+- Backend: ASP.NET Core on .NET 10, SignalR for real time, EF Core 10 with Microsoft SQL Server (`Microsoft.EntityFrameworkCore.SqlServer`)
 - Frontend: React + TypeScript + Vite, `@microsoft/signalr`
 - Tests: xUnit for the backend
 
-PostgreSQL 18 already runs locally on Windows as a service. Docker is not installed, so do not depend on it. Do not guess the database password: read the connection string from .NET user secrets or an environment variable, commit only a placeholder, and ask me for the value when you need it.
+Use SQL Server, not PostgreSQL. SQL Server LocalDB is installed on this Windows machine, so use it for development with Windows authentication and no password: `Server=(localdb)\MSSQLLocalDB;Database=LiveChat;Trusted_Connection=True;TrustServerCertificate=True`. That connection string holds no secret, so it can be committed in `appsettings.Development.json`; an environment variable or user secrets must be able to override it for a full SQL Server instance. Docker is not installed, so do not depend on it. Keep the admin password out of git.
 
 Keep the structure simple: one API project, one test project, one frontend app with the routes `/` (user) and `/admin` (dashboard). No microservices, CQRS, or generic repository layers.
 
