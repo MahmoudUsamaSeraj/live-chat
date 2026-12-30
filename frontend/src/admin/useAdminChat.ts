@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { adminApi, ApiError, createConnection, type Upload } from '../api'
 import { useConnection, usePageVisible } from '../chat/hooks'
-import { applySeen, createPending, lastUnseenId, mergeMessages, setDelivery, type ChatMessage } from '../chat/messages'
+import { applySeen, createPending, describeFailure, lastUnseenId, mergeMessages, setDelivery, type ChatMessage } from '../chat/messages'
 import type { ConversationSummary, Message, MessagesSeen, SendResult } from '../types'
 
 const noMessages: ChatMessage[] = []
@@ -75,8 +75,7 @@ export function useAdminChat(onSignedOut: () => void) {
       }
       update(conversationId, (current) => mergeMessages(current, [sent]))
     } catch (error) {
-      const text = error instanceof ApiError ? error.message : 'Not sent. Check your connection.'
-      update(conversationId, (current) => setDelivery(current, clientMessageId, { state: 'failed', error: text }))
+      update(conversationId, (current) => setDelivery(current, clientMessageId, describeFailure(error)))
     }
   }
 

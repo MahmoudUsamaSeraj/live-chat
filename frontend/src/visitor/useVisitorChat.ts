@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ApiError, createConnection, visitorApi, type Upload } from '../api'
 import { useConnection, usePageVisible } from '../chat/hooks'
-import { applySeen, createPending, lastUnseenId, mergeMessages, setDelivery, type ChatMessage } from '../chat/messages'
+import { applySeen, createPending, describeFailure, lastUnseenId, mergeMessages, setDelivery, type ChatMessage } from '../chat/messages'
 import type { CloseReason, Message, MessagesSeen, SendResult, VisitorChat, VisitorLimits } from '../types'
 
 // Per tab: a refresh resumes the chat, and every new tab is a separate visitor.
@@ -84,8 +84,7 @@ export function useVisitorChat(isOpen: boolean) {
       }
       setMessages((current) => mergeMessages(current, [sent]))
     } catch (error) {
-      const text = error instanceof ApiError ? error.message : 'Not sent. Check your connection.'
-      setMessages((current) => setDelivery(current, message.clientMessageId, { state: 'failed', error: text }))
+      setMessages((current) => setDelivery(current, message.clientMessageId, describeFailure(error)))
     }
   }
 

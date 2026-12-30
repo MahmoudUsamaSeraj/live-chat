@@ -1,9 +1,9 @@
-import type { Upload } from '../api'
+import { ApiError, type Upload } from '../api'
 import type { Message, MessageKind, MessagesSeen, Sender } from '../types'
 
 /** A message on screen. One that the server has not confirmed yet has a delivery state. */
 export interface ChatMessage extends Message {
-  delivery?: { state: 'sending' } | { state: 'failed'; error: string }
+  delivery?: { state: 'sending' } | { state: 'failed'; error: string; canRetry: boolean }
   /** Kept until the server confirms the message, so that a failed send can be retried. */
   upload?: Upload
 }
@@ -69,6 +69,12 @@ export function setDelivery(
     // A message with an id has already been confirmed by the server.
     message.clientMessageId === clientMessageId && !message.id ? { ...message, delivery } : message,
   )
+}
+
+/** Describes a failed send. Trying again is pointless when the server rejected the message itself. */
+export function describeFailure(error: unknown): ChatMessage['delivery'] {
+  if (!(error instanceof ApiError)) return { state: 'failed', error: 'Not sent. Check your connection.', canRetry: true }
+  return { state: 'failed', error: error.message, canRetry: error.status === 0 || error.status >= 500 }
 }
 
 /** The newest message from the other side that has not been marked as seen, or null. */

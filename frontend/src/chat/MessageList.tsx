@@ -16,6 +16,7 @@ export function MessageList({ messages, me, loadFile, onRetry, emptyText }: Prop
   const list = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
   const atEnd = useRef(true)
+  const lastTop = useRef(0)
 
   // Stay at the newest message, also when images load or the window changes size, unless the reader scrolled up.
   useEffect(() => {
@@ -41,7 +42,10 @@ export function MessageList({ messages, me, loadFile, onRetry, emptyText }: Prop
       aria-label="Messages"
       tabIndex={0}
       onScroll={({ currentTarget: el }) => {
-        atEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60
+        // Only an upward scroll comes from the reader; the content can also grow while this event is on its way.
+        if (el.scrollHeight - el.scrollTop - el.clientHeight < 60) atEnd.current = true
+        else if (el.scrollTop < lastTop.current) atEnd.current = false
+        lastTop.current = el.scrollTop
       }}
     >
       <div ref={content} className="messages-content">
@@ -67,15 +71,17 @@ function MessageItem({ message, me, loadFile, onRetry }: { message: ChatMessage 
   const failed = message.delivery?.state === 'failed' ? message.delivery : null
   return (
     <article className={`message ${mine ? 'mine' : 'theirs'}`}>
-      <div className={`bubble ${message.kind.toLowerCase()}`}>
+      <div className={`bubble ${message.kind === 'Text' ? 'text' : ''}`}>
         {message.kind === 'Text' ? <p dir="auto">{message.text}</p> : <Attachment message={message} loadFile={loadFile} />}
       </div>
       {failed ? (
         <p className="message-failed" role="alert">
-          {failed.error}{' '}
-          <button type="button" className="link" onClick={() => onRetry(message)}>
-            Try again
-          </button>
+          {failed.error}
+          {failed.canRetry && (
+            <button type="button" className="link" onClick={() => onRetry(message)}>
+              Try again
+            </button>
+          )}
         </p>
       ) : (
         <p className="message-meta">

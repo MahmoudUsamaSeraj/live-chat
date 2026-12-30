@@ -6,14 +6,15 @@ export type ConnectionState = 'connecting' | 'connected' | 'reconnecting'
 /**
  * Starts a connection and keeps it running until the component unmounts.
  * @param create Must be stable; a new function replaces the connection. Null means no connection.
- * @param onConnected Runs after every (re)connect, to load whatever was missed.
+ * @param refresh Loads the current state over HTTP. Runs after every (re)connect to catch up, and now and then
+ *   while disconnected, because only an HTTP answer shows that the session is no longer valid.
  */
-export function useConnection(create: (() => HubConnection) | null, onConnected: () => void) {
+export function useConnection(create: (() => HubConnection) | null, refresh: () => void) {
   const [state, setState] = useState<ConnectionState>('connecting')
   const [connection, setConnection] = useState<HubConnection | null>(null)
-  const connected = useRef(onConnected)
+  const latestRefresh = useRef(refresh)
   useEffect(() => {
-    connected.current = onConnected
+    latestRefresh.current = refresh
   })
 
   useEffect(() => {
@@ -25,7 +26,7 @@ export function useConnection(create: (() => HubConnection) | null, onConnected:
     const ready = () => {
       if (stopped) return
       setState('connected')
-      connected.current()
+      latestRefresh.current()
     }
     const start = async () => {
       try {
@@ -49,6 +50,12 @@ export function useConnection(create: (() => HubConnection) | null, onConnected:
       void hub.stop()
     }
   }, [create])
+
+  useEffect(() => {
+    if (!create || state === 'connected') return
+    const timer = setInterval(() => latestRefresh.current(), 10_000)
+    return () => clearInterval(timer)
+  }, [create, state])
 
   return { connection, state }
 }
